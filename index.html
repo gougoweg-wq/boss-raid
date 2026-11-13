@@ -12,7 +12,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#05060f;color:var(--txt);font-family:Rubik,system-ui,sans-serif}
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-.top{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(900px,94vw)}
+.top{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 340px))}
 .bname{font-family:"Press Start 2P";font-size:14px;color:var(--pink);text-shadow:0 0 10px var(--pink);text-align:center;margin-bottom:8px}
 .bname small{color:var(--gold);font-size:10px;margin-left:8px}
 .hp{height:20px;background:rgba(40,8,30,.8);border:2px solid #000;border-radius:6px;overflow:hidden;position:relative}
@@ -47,9 +47,13 @@ button.ult.on{display:inline-block;animation:pulse .8s infinite}
 .banner{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-family:"Press Start 2P";font-size:28px;color:var(--gold);text-shadow:0 0 18px var(--pink),0 4px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap;text-align:center}
 .hint{font-size:12px;color:#aab3e6;text-align:center;margin-top:6px}
 #mute{position:absolute;top:56px;right:16px;pointer-events:auto;font-size:20px;background:none;border:0;box-shadow:none;padding:4px;color:#fff}
+.card{max-height:calc(100dvh - 16px);overflow:auto}
+@media (max-width:560px){.top{width:94vw;top:84px}}
+@media (max-height:560px){.hearts{font-size:18px}.panel{bottom:8px;padding:8px 14px}.q{font-size:22px;min-height:28px}.q small{font-size:12px;margin-bottom:0}.row{margin-top:6px}input{font-size:20px;padding:5px}button{padding:10px 12px}.timer{margin-top:8px}.msg{min-height:18px;margin-top:4px}.hint{font-size:11px;margin-top:2px}
+  .card{padding:14px 18px}.card h2{font-size:14px;margin-bottom:8px}.card p{font-size:14px;line-height:1.4;margin:8px 0}}
 </style>
 </head>
-<body>
+<body class="rts-fit-root" data-rts-fit-off="1">
 <div id="hud">
   <div class="stats">LVL <b id="lvl">1</b>/5<br>XP <b id="xp">0</b><br>⏱ <b id="time">0:00</b></div>
   <div class="hearts" id="hearts"></div>
@@ -94,7 +98,7 @@ const G=[
 ];
 
 // ---------- three ----------
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,self!==top?1.25:1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05060f);scene.fog=new THREE.FogExp2(0x070818,.035);
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);const CAM=new THREE.Vector3(0,2.4,12);camera.position.copy(CAM);
@@ -254,8 +258,8 @@ function lose(){started=false;$('etitle').textContent='💀 GAME OVER';$('etext'
 $('go').onclick=start;$('again').onclick=()=>{if(bossObj){scene.remove(bossObj);bossObj=null}start()};$('hitbtn').onclick=hit;$('ans').addEventListener('keydown',e=>{if(e.key==='Enter')hit()});
 
 // ---------- цикл ----------
-let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+let last=performance.now(),raf=0,idle=0;
+function loop(now){if(document.hidden){raf=0;return}const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   if(started&&!busy){tleft-=dt;$('tbar').style.width=Math.max(0,tleft/tmax*100)+'%';if(tleft<=0){busy=true;miss(`Время! x = ${cur.x}`)}}
   if(started)$('time').textContent=fmt(Math.round((Date.now()-t0)/1000));
   if(bossObj){spawnT=Math.min(1,spawnT+dt*1.5);const base=(lvl===4?.95:1);const k=spawnT<1?spawnT*(1+Math.sin(spawnT*Math.PI)*.3):1;
@@ -275,8 +279,9 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1
   camera.position.set(CAM.x+Math.sin(t*.3)*.6,CAM.y+Math.sin(t*.5)*.15,CAM.z);
   if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*2.2)}
   camera.lookAt(0,0.6,0);
-  renderer.render(scene,camera);requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
+  if(started||(idle^=1))renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
+raf=requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(loop)}});
 // превью: босс крутится на стартовом экране
 lvl=0;(()=>{const g=new THREE.Group();BUILD[0](g);scene.add(g);bossObj=g;spawnT=1})();
 window.__g={G,get state(){return{lvl,bhp,php,combo,ultReady,started}},cur:()=>cur,hit,BUILD,setLvl:l=>{lvl=l;spawnBoss()}};
