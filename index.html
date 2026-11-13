@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Equation Boss Raid</title>
+<title>Рейд босса: уравнения</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/rts-student-shell.css">
 <style>
 :root{--neon:#38f9d7;--pink:#ff3d81;--gold:#ffd23f;--txt:#e8ecff;--panel:rgba(14,18,40,.82)}
 *{box-sizing:border-box}
@@ -67,11 +68,11 @@ button.ult.on{display:inline-block;animation:pulse .8s infinite}
 <div id="flash"></div>
 
 <div class="overlay" id="start"><div class="card">
-  <h2>⚔ EQUATION<br>BOSS RAID 3D</h2>
+  <h2 id="gtitle">⚔ Рейд босса<br>Уравнения</h2>
   <p>Пять боссов. Реши уравнение — запусти заряд. Ошибёшься или не успеешь — босс атакует.</p>
   <p>Быстрый ответ = <b>крит</b>. Три верных подряд заряжают <b>ульту</b>: нажми УЛЬТА, и следующий верный ответ ударит втрое сильнее.</p>
   <p>Когда у босса меньше половины HP, он входит в <b style="color:#ff3d81">ярость</b>: таймер короче.</p>
-  <button id="go">START</button>
+  <button id="go">Начать</button>
 </div></div>
 <div class="overlay" id="end" style="display:none"><div class="card"><h2 id="etitle"></h2><p id="etext"></p><button id="again">ЕЩЁ РАЗ</button></div></div>
 
@@ -241,8 +242,14 @@ function miss(t){errors++;combo=0;ultArmed=false;$('msg').textContent=t;$('msg')
     setTimeout(()=>{if(php<=0)return lose();newQ()},900)},18)}
 $('ultbtn').onclick=()=>{if(!ultReady||ultArmed)return;ultArmed=true;bars();$('msg').textContent='Ульта активна! Реши верно — тройной урон';$('msg').className='msg ok';tone(440,.3,'square',.05,600);$('ans').focus()};
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+(function(){
+  var g=parseInt(new URLSearchParams(location.search).get('grade')||'',10);
+  var titles={9:'⚔ Турнир уравнений',10:'⚔ Рейд босса: функции',11:'⚔ Рейд босса: анализ'};
+  var el=document.getElementById('gtitle');
+  if(el && titles[g]) el.innerHTML=titles[g].replace(': ','<br>');
+})();
 function start(){lvl=0;php=PMAX;combo=0;xp=0;errors=0;solved=0;ultReady=ultArmed=false;$('start').style.display='none';$('end').style.display='none';started=true;t0=Date.now();spawnBoss()}
-function win(){started=false;$('etitle').textContent='🏆 RAID CLEARED!';$('etext').innerHTML=`Все 5 боссов повержены!<br>Решено: <b>${solved}</b>, ошибок: <b>${errors}</b><br>XP: <b>${xp}</b> · время ${$('time').textContent}`;$('end').style.display='flex'}
+function win(){started=false;try{window.__rtsComplete&&window.__rtsComplete({score:xp})}catch(e){}$('etitle').textContent='🏆 RAID CLEARED!';$('etext').innerHTML=`Все 5 боссов повержены!<br>Решено: <b>${solved}</b>, ошибок: <b>${errors}</b><br>XP: <b>${xp}</b> · время ${$('time').textContent}`;$('end').style.display='flex'}
 function lose(){started=false;$('etitle').textContent='💀 GAME OVER';$('etext').innerHTML=`Дошёл до босса ${lvl+1}: ${BOSSES[lvl].n}<br>Решено: <b>${solved}</b> · XP: <b>${xp}</b><br>Попробуй ещё раз!`;$('end').style.display='flex'}
 $('go').onclick=start;$('again').onclick=()=>{if(bossObj){scene.remove(bossObj);bossObj=null}start()};$('hitbtn').onclick=hit;$('ans').addEventListener('keydown',e=>{if(e.key==='Enter')hit()});
 
@@ -275,5 +282,7 @@ lvl=0;(()=>{const g=new THREE.Group();BUILD[0](g);scene.add(g);bossObj=g;spawnT=
 window.__g={G,get state(){return{lvl,bhp,php,combo,ultReady,started}},cur:()=>cur,hit,BUILD,setLvl:l=>{lvl=l;spawnBoss()}};
 })();
 </script>
+<script src="/games/rts-student-shell.js"></script>
+<script src="/games/rts-embed.js" data-game="boss-raid"></script>
 </body>
 </html>
