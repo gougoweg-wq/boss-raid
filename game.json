@@ -1,0 +1,9 @@
+{
+  "id": "boss-raid",
+  "title_ru": "Босс-рейд: бой с математикой",
+  "title_en": "Boss Raid: a math boxing match",
+  "topics": ["add", "sub", "mul", "div", "mixed", "fractions", "percent", "equations"],
+  "difficulties": ["easy", "medium", "hard"],
+  "thumbnail": "thumb.webp",
+  "entry": "index.html"
+}
